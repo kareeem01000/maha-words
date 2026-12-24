@@ -85,29 +85,32 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     oc.clearRect(0, 0, pcols, prows);
     oc.drawImage(img, 0, 0, pcols, prows);
     var data = oc.getImageData(0, 0, pcols, prows).data;
-    var fh = Math.max(3.2, pcellh * 0.92);
+    var fh = Math.max(3.6, pcellh * 0.94);
     pc.font = '500 ' + fh.toFixed(2) + 'px ui-monospace,Menlo,monospace';
     pc.textBaseline = 'middle';
     pc.textAlign = 'left';
+    var widths = [];
+    for (var q = 0; q < LANGS.length; q++) widths.push(pc.measureText(LANGS[q]).width);
     meltPts = [];
     var wi = 0;
     for (var r = 0; r < prows; r++) {
-      var x = 0;
-      while (x < pcols) {
-        var i = (r * pcols + Math.min(pcols - 1, x)) * 4;
+      var px = 0;
+      while (px < pw - 2) {
+        var wi2 = wi % LANGS.length; wi++;
+        var word = LANGS[wi2];
+        var wpx = widths[wi2];
+        var cx = Math.min(pcols - 1, Math.max(0, Math.floor((px + wpx * 0.5) / pcell)));
+        var i = (r * pcols + cx) * 4;
         var a = data[i + 3] / 255;
         var l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
         var v = Math.pow(l, 0.85) * a;
-        var word = LANGS[wi % LANGS.length]; wi++;
-        var wl = Math.max(2, word.length);
-        if (v > 0.13) {
-          var px = x * pcell, py = (r + 0.5) * pcellh;
+        if (v > 0.10) {
           var warm = 0.5 + 0.5 * v;
-          pc.fillStyle = 'rgba(' + Math.round(236 * warm + 18 * v) + ',' + Math.round(146 * warm + 26 * v) + ',' + Math.round(226 * warm + 18 * v) + ',' + (0.30 + 0.70 * v).toFixed(3) + ')';
-          pc.fillText(word, px, py);
-          if (v > 0.5 && meltPts.length < 1400 && (r + x) % 3 === 0) meltPts.push({ x: px, y: py, v: v });
+          pc.fillStyle = 'rgba(' + Math.round(236 * warm + 18 * v) + ',' + Math.round(146 * warm + 26 * v) + ',' + Math.round(226 * warm + 18 * v) + ',' + (0.26 + 0.74 * v).toFixed(3) + ')';
+          pc.fillText(word, px, (r + 0.5) * pcellh);
+          if (v > 0.52 && meltPts.length < 1400 && ((r + wi) % 3 === 0)) meltPts.push({ x: px + wpx * 0.5, y: (r + 0.5) * pcellh, v: v });
         }
-        x += wl * 0.78 + 1.2;
+        px += wpx + 1.6;
       }
     }
   }
