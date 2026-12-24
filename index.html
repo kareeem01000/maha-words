@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>every word · for maha</title>
+<meta name="theme-color" content="#08050e">
+<meta name="description" content="every word, a different language, and all of them for you.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sixty languages · for maha">
+<meta property="og:description" content="every word, a different language, and all of them for you.">
+<meta property="og:image" content="https://kareeem01000.github.io/maha-garden/maha-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#08050e;overflow:hidden}
+body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#app{position:relative;width:100%;max-width:480px;height:100dvh;background:#08050e;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cap{position:absolute;left:0;right:0;top:22%;padding:0 26px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#ffe8cd;font-size:clamp(19px,5.6vw,25px);line-height:1.42;opacity:0;transition:opacity .8s ease;text-shadow:0 0 30px rgba(230,150,255,.28),0 2px 14px rgba(0,0,0,.8)}
+#cap.on{opacity:1}
+#cap b{display:block;font-weight:400;font-size:1.12em;letter-spacing:.02em}
+#hint{position:absolute;left:0;right:0;bottom:30%;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.24em;color:rgba(255,210,240,.42);opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+#hint.on{opacity:1}
+#name{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:clamp(16px,4.6vw,20px);color:#ffd9f2;opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 22px rgba(230,150,255,.45)}
+#name.on{opacity:.92}
+#closing{position:absolute;left:0;right:0;bottom:118px;padding:0 28px;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,4.9vw,21px);line-height:1.5;color:#ffe0f4;opacity:0;transition:opacity 1.6s ease;text-shadow:0 0 26px rgba(255,150,225,.35)}
+#closing.on{opacity:.95}
+#snd{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:5;background:rgba(255,255,255,.06);border:1px solid rgba(255,210,240,.18);color:#ffe3f4;font:11px system-ui,sans-serif;padding:7px 11px;border-radius:99px}
+#fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#8a7a63;font-size:13px;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="fallback">this page needs a browser with canvas</div>
+  <div id="cap"><b>every word, a different language</b>and all of them say the same thing</div>
+  <div id="hint">hold your finger on her</div>
+  <div id="name">for maha</div>
+  <div id="closing">send this to the one<br>you would write it for</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var cv = document.getElementById('gl');
+  var ctx = cv.getContext('2d');
+  var W = 390, H = 844, DPR = 1;
+  var img = new Image();
+  var imgOk = false;
+
+  var LANGS = ['أحبك','te quiero','je t\u2019aime','ich liebe dich','ti amo','eu te amo','seni seviyorum','я тебя люблю','मैं तुमसे प्यार करता हूँ','میں تم سے پیار کرتا ہوں','আমি তোমাকে ভালোবাসি','我爱你','愛してる','사랑해','σ\u2019αγαπώ','אני אוהב אותך','دوستت دارم','nakupenda','ngiyakuthanda','mo ni ife re','ina son ka','እወድሻለሁ','waan ku jeclahay','ik hou van je','jag älskar dig','jeg elsker deg','jeg elsker dig','rakastan sinua','kocham cię','miluji tě','ľúbim ťa','szeretlek','te iubesc','обичам те','volim te','я тебе кохаю','aš tave myliu','es tevi mīlu','ma armastan sind','ég elska þig','is breá liom tú','rwy\u2019n dy garu di','t\u2019estimo','maite zaitut','quérote','të dua','те сакам','მიყვარხარ','սիրում եմ քեզ','səni sevirəm','мен сені жақсы көремін','men seni sevaman','ฉันรักเธอ','anh yêu em','aku cinta kamu','saya cintakan awak','mahal kita','நான் உன்னை காதலிக்கிறேன்','నేను నిన్ను ప్రేమిస్తున్నాను','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു','म तिमीलाई माया गर्छु','මම ඔයාට ආදරෙයි','ខ្ញុំស្រលាញ់អ្នក','မင်းကိုချစ်တယ်','би чамд хайртай','mwen renmen ou','mi amas vin','te amo','aloha wau iā \u2019oe','ka aroha ahau ki a koe','ou te alofa ia te oe','munakuyki','rohayhu','ndiyakuthanda','ek is lief vir jou','inħobbok','ech hunn dech gär','я цябе кахаю','ljubim te','ti tengu caru','t\u2019aimi','da garout a ran','tha gaol agam ort','au domoni iko','\u2019ofa atu','saranghae','wa\u2019d kanbghik','njy khk'];
+  var LET = [' ','.','·','i','l','o','v','e','y','u','I','L','O','V','E','Y','U','W'];
+
+  var portrait = document.createElement('canvas');
+  var pcols = 0, prows = 0, pcell = 4.1, pcellh = 5.3;
+  var pRect = { x: 0, y: 0, w: 0, h: 0 };
+  var meltPts = [];
+
+  function resize() {
+    W = cv.clientWidth || window.innerWidth;
+    H = cv.clientHeight || window.innerHeight;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (imgOk) buildPortrait();
+  }
+
+  function buildPortrait() {
+    var pw = W * 0.96;
+    var ph = pw * (img.height / img.width);
+    if (ph > H * 0.70) { ph = H * 0.70; pw = ph * (img.width / img.height); }
+    pRect = { x: (W - pw) / 2, y: H * 0.115, w: pw, h: ph };
+    pcols = Math.max(8, Math.round(pw / pcell));
+    prows = Math.max(8, Math.round(ph / pcellh));
+    portrait.width = Math.round(pw * DPR); portrait.height = Math.round(ph * DPR);
+    var pc = portrait.getContext('2d');
+    pc.setTransform(DPR, 0, 0, DPR, 0, 0);
+    pc.clearRect(0, 0, pw, ph);
+    var off = document.createElement('canvas');
+    off.width = pcols; off.height = prows;
+    var oc = off.getContext('2d');
+    oc.clearRect(0, 0, pcols, prows);
+    oc.drawImage(img, 0, 0, pcols, prows);
+    var data = oc.getImageData(0, 0, pcols, prows).data;
+    pc.font = '600 ' + (pcellh * 1.06).toFixed(2) + 'px ui-monospace,Menlo,monospace';
+    pc.textAlign = 'center';
+    pc.textBaseline = 'middle';
+    meltPts = [];
+    for (var r = 0; r < prows; r++) {
+      for (var c = 0; c < pcols; c++) {
+        var i = (r * pcols + c) * 4;
+        var a = data[i + 3] / 255;
+        if (a < 0.12) continue;
+        var l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+        var v = Math.pow(l, 0.82) * a;
+        if (v < 0.06) continue;
+        var ch = LET[Math.min(LET.length - 1, Math.floor(v * LET.length))];
+        if (ch === ' ') continue;
+        var x = (c + 0.5) * pcell, y = (r + 0.5) * pcellh;
+        var warm = 0.55 + 0.45 * v;
+        pc.fillStyle = 'rgba(' + Math.round(238 * warm + 17 * v) + ',' + Math.round(150 * warm + 30 * v) + ',' + Math.round(225 * warm + 20 * v) + ',' + (0.40 + 0.60 * v).toFixed(3) + ')';
+        pc.fillText(ch, x, y);
+        if (v > 0.42 && meltPts.length < 1500 && (r + c) % 2 === 0) {
+          meltPts.push({ x: x, y: y, v: v, ox: 0, oy: 0 });
+        }
+      }
+    }
+  }
+
+  // ---------- particles for the butterfly ----------
+  var parts = [];
+  var butterN = 1500;
+  function butterflyPoint(i) {
+    var t = (i / butterN) * Math.PI * 2 * 6;
+    var r = Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) - Math.pow(Math.sin(t / 12), 5);
+    return { x: Math.sin(t) * r, y: -Math.cos(t) * r };
+  }
+
+  // ---------- state ----------
+  var start = 0, prevT = 0, lastFrame = 0;
+  var scroll = 0, dragY = 0, dragging = false;
+  var pointer = { x: -999, y: -999, on: false, down: false };
+  var sparks = [];
+  var touched = false;
+
+  function nowT() { return (performance.now() - start) / 1000; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function smooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  function ease(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+
+  var cap = document.getElementById('cap');
+  var hint = document.getElementById('hint');
+  var nameEl = document.getElementById('name');
+  var stage = { capOn: false, capOff: false, hintOn: false, nameOn: false };
+
+  function tick(t) {
+    if (!stage.capOn) { cap.classList.add('on'); stage.capOn = true; }
+    if (!stage.capOff && t > 3.6) { cap.classList.remove('on'); stage.capOff = true; }
+    if (!stage.hintOn && t > 11.4) { hint.classList.add('on'); stage.hintOn = true; }
+    if (!stage.nameOn && t > 17.2) { nameEl.classList.add('on'); stage.nameOn = true; }
+    if (!stage.closeOn && t > 18.4) { var ce = document.getElementById('closing'); if (ce) ce.classList.add('on'); stage.closeOn = true; }
+    if (touched && stage.hintOn && t > 13) { hint.classList.remove('on'); stage.hintOn = false; stage.hintOff = true; }
+  }
+
+  function wallAlpha(t) {
+    if (t < 2.6) return smooth((t - 0.9) / 1.7) * 0.0 + 0;
+    var a = smooth((t - 2.6) / 1.4);
+    if (t > 6.4) a *= 1 - smooth((t - 6.4) / 2.2);
+    return a;
+  }
+
+  function drawWall(t) {
+    var a = wallAlpha(t);
+    if (a <= 0.001) return;
+    var rowH = 23;
+    var span = H * 1.15;
+    var rows = Math.ceil(span / rowH) + 3;
+    var base = -40 - (scroll % rowH);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (var i = 0; i < rows; i++) {
+      var y = base + i * rowH;
+      var idx = (Math.floor((scroll + i * rowH) / rowH) + 4000) % LANGS.length;
+      var txt = LANGS[(idx + LANGS.length) % LANGS.length];
+      var bright = 0.30 + 0.55 * Math.abs(Math.sin(i * 1.7 + t * 0.35));
+      ctx.font = '500 ' + (10.5 + (i % 3) * 0.7).toFixed(1) + 'px ui-monospace,Menlo,monospace';
+      ctx.fillStyle = 'rgba(' + Math.round(255 * bright) + ',' + Math.round(190 * bright) + ',' + Math.round(120 * bright) + ',' + (0.55 * a).toFixed(3) + ')';
+      var txt2 = txt + '   ' + LANGS[(idx + 7) % LANGS.length] + '   ' + LANGS[(idx + 23) % LANGS.length];
+      var wdt = ctx.measureText(txt2).width;
+      var x = -((i * 37 + scroll * 0.15) % (wdt + 60));
+      ctx.fillText(txt2, x, y);
+      if (x + wdt < W) ctx.fillText(txt2, x + wdt + 60, y);
+    }
+  }
+
+  function drawPortrait(t) {
+    if (!imgOk || !portrait.width) return;
+    var t0 = 6.2;
+    if (t < t0) return;
+    var fadeOut = t > 14.2 ? 1 - smooth((t - 14.2) / 1.9) : 1;
+    if (fadeOut <= 0.001) return;
+    var rowH = pRect.h / prows;
+    for (var r = 0; r < prows; r++) {
+      var p = clamp((t - (t0 + r * 0.035)) / 0.7, 0, 1);
+      if (p <= 0) continue;
+      var jx = (1 - p) * 26 * Math.sin(r * 3.1);
+      var sy = r * rowH;
+      ctx.globalAlpha = fadeOut * p;
+      ctx.drawImage(portrait, 0, Math.round(sy * DPR), portrait.width, Math.ceil(rowH * DPR),
+        pRect.x + jx, pRect.y + sy, pRect.w, rowH + 0.6);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawButterfly(t) {
+    var t0 = 14.6;
+    if (t < t0) return;
+    var grow = smooth((t - t0) / 2.6);
+    if (grow <= 0) return;
+    var cx = W / 2, cy = H * 0.50;
+    var s = W * 0.105 * (0.35 + 0.65 * grow);
+    var flutter = 0.62 + 0.38 * Math.abs(Math.sin(t * 2.2));
+    var gg = ctx.createRadialGradient(cx, cy, 4, cx, cy, s * 4.2);
+    gg.addColorStop(0, 'rgba(240,150,255,' + (0.20 * grow).toFixed(3) + ')');
+    gg.addColorStop(0.55, 'rgba(200,110,255,' + (0.07 * grow).toFixed(3) + ')');
+    gg.addColorStop(1, 'rgba(180,100,255,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, s * 4.2, 0, 6.2832); ctx.fill();
+    for (var i = 0; i < butterN; i++) {
+      var b = butterflyPoint(i);
+      var wob = Math.sin(t * 2 + i) * 0.03;
+      var x = cx + b.x * s * flutter * (1 + wob);
+      var y = cy + b.y * s * (1 + wob * 0.5) + Math.sin(t * 1.4 + i * 0.3) * 1.6;
+      var a = 0.55 * grow;
+      ctx.fillStyle = 'rgba(' + Math.round(240 + 15 * Math.sin(i)) + ',' + Math.round(150 + 40 * Math.sin(i)) + ',245,' + a.toFixed(3) + ')';
+      ctx.fillRect(x - 1.1, y - 1.1, 2.2, 2.2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawMelt(t) {
+    var t0 = 13.9;
+    if (t < t0 || !meltPts.length) return;
+    var g = smooth((t - t0) / 3.4);
+    var cx = W / 2, cy = H * 0.50;
+    var s = W * 0.105;
+    var flutter = 0.62 + 0.38 * Math.abs(Math.sin(t * 2.2));
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < meltPts.length; i++) {
+      var p = meltPts[i];
+      var b = butterflyPoint(i % butterN);
+      var tx = cx + b.x * s * flutter;
+      var ty = cy + b.y * s;
+      var sx = pRect.x + p.x, sy = pRect.y + p.y;
+      var e = smooth(g * 1.15 - (i % 40) * 0.006);
+      var arc = Math.sin(e * Math.PI) * (18 + (i % 17));
+      var x = sx + (tx - sx) * e + Math.sin(i * 2.3) * arc * 0.5;
+      var y = sy + (ty - sy) * e - arc;
+      var a = 0.75 * (1 - smooth((g - 0.75) / 0.25) * 0.45) * p.v;
+      ctx.fillStyle = 'rgba(' + Math.round(230 + 25 * (i % 3)) + ',' + Math.round(140 + 60 * (i % 2)) + ',245,' + a.toFixed(3) + ')';
+      ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawTorch(t) {
+    if (!pointer.on || !imgOk) return;
+    var rad = pointer.down ? 96 : 66;
+    var g = ctx.createRadialGradient(pointer.x, pointer.y, rad * 0.15, pointer.x, pointer.y, rad);
+    g.addColorStop(0, 'rgba(255,236,205,0.98)');
+    g.addColorStop(0.62, 'rgba(255,225,185,0.55)');
+    g.addColorStop(1, 'rgba(255,220,180,0)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, rad, 0, 6.2832); ctx.fill();
+    // the clear photo inside the light
+    var ph = rad * 2.0, pw = ph * (img.width / img.height);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, rad * 0.94, 0, 6.2832); ctx.clip();
+    ctx.globalAlpha = pointer.down ? 0.95 : 0.8;
+    try { ctx.filter = 'sepia(0.35) contrast(1.08) saturate(1.05)'; } catch (e) {}
+    ctx.drawImage(img, pointer.x - pw / 2, pointer.y - ph / 2, pw, ph);
+    try { ctx.filter = 'none'; } catch (e) {}
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawSparks(dt) {
+    for (var i = sparks.length - 1; i >= 0; i--) {
+      var s = sparks[i];
+      s.l -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 60 * dt; s.vx *= 0.985;
+      if (s.l <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = clamp(s.l / s.m, 0, 1);
+      ctx.fillStyle = s.c;
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function frame() {
+    lastFrame = performance.now();
+    var t = nowT();
+    var dt = Math.min(0.08, Math.max(0.001, t - prevT)); prevT = t;
+    tick(t);
+    if (!dragging) scroll += dt * 26;
+    ctx.fillStyle = '#08050e';
+    ctx.fillRect(0, 0, W, H);
+    // warm glow
+    var gl = ctx.createRadialGradient(W / 2, H * 0.46, 20, W / 2, H * 0.46, W * 0.95);
+    gl.addColorStop(0, 'rgba(58,20,60,0.55)');
+    gl.addColorStop(1, 'rgba(8,5,14,0)');
+    ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+
+    drawWall(t);
+    drawPortrait(t);
+    drawMelt(t);
+    drawButterfly(t);
+    drawSparks(dt);
+    drawTorch(t);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- input ----------
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    var p = e.touches ? e.touches[0] : e;
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  }
+  function down(e) {
+    var p = pos(e);
+    pointer.x = p.x; pointer.y = p.y; pointer.on = true; pointer.down = true;
+    dragging = true; dragY = p.y; touched = true;
+  }
+  function move(e) {
+    var p = pos(e);
+    if (pointer.on || e.touches) { pointer.x = p.x; pointer.y = p.y; pointer.on = true; }
+    if (dragging) { scroll += (dragY - p.y) * 1.1; dragY = p.y; }
+  }
+  function up(e) {
+    if (pointer.down) {
+      for (var i = 0; i < 26; i++) {
+        var a = Math.random() * 6.2832, sp = 30 + Math.random() * 130;
+        sparks.push({ x: pointer.x, y: pointer.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, l: 0.5 + Math.random() * 0.7, m: 1.2, s: 1.5 + Math.random() * 2, c: 'rgba(255,' + Math.round(150 + Math.random() * 60) + ',235,' + (0.6 + Math.random() * 0.4).toFixed(2) + ')' });
+      }
+    }
+    pointer.down = false; dragging = false;
+    if (!e.touches) pointer.on = false;
+    else setTimeout(function () { if (!pointer.down) pointer.on = false; }, 900);
+  }
+  cv.addEventListener('pointerdown', down);
+  cv.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  cv.addEventListener('pointerleave', function () { if (!pointer.down) pointer.on = false; });
+  cv.addEventListener('touchstart', function (e) { e.preventDefault(); down(e); }, { passive: false });
+  cv.addEventListener('touchmove', function (e) { e.preventDefault(); move(e); }, { passive: false });
+  cv.addEventListener('touchend', function (e) { up(e); }, { passive: true });
+
+  // ---------- boot ----------
+  resize();
+  window.addEventListener('resize', function () { resize(); });
+  img.onload = function () { imgOk = true; buildPortrait(); };
+  img.onerror = function () { imgOk = false; };
+  img.crossOrigin = 'anonymous';
+  img.src = 'https://kareeem01000.github.io/maha-garden/maha.png';
+  start = performance.now();
+  requestAnimationFrame(frame);
+  // rAF stalls in background tabs and some webviews; drive it ourselves if it stalls
+  setInterval(function () { if (performance.now() - lastFrame > 400) frame(); }, 130);
+  window.__ready = function () { return true; };
+  window.__seek = function (v) { start = performance.now() - v * 1000; };
+})();
+</script>
+</body>
+</html>
