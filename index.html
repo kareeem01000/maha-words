@@ -38,7 +38,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
   <canvas id="gl"></canvas>
   <div id="fallback">this page needs a browser with canvas</div>
   <div id="cap"><b>every word, a different language</b>and all of them say the same thing</div>
-  <div id="hint">hold your finger on her</div>
+  <div id="hint">rub the words away</div>
   <div id="name">for maha</div>
   <div id="closing">send this to the one<br>you would write it for</div>
 </div>
@@ -85,27 +85,29 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     oc.clearRect(0, 0, pcols, prows);
     oc.drawImage(img, 0, 0, pcols, prows);
     var data = oc.getImageData(0, 0, pcols, prows).data;
-    pc.font = '600 ' + (pcellh * 1.06).toFixed(2) + 'px ui-monospace,Menlo,monospace';
-    pc.textAlign = 'center';
+    var fh = Math.max(3.2, pcellh * 0.92);
+    pc.font = '500 ' + fh.toFixed(2) + 'px ui-monospace,Menlo,monospace';
     pc.textBaseline = 'middle';
+    pc.textAlign = 'left';
     meltPts = [];
+    var wi = 0;
     for (var r = 0; r < prows; r++) {
-      for (var c = 0; c < pcols; c++) {
-        var i = (r * pcols + c) * 4;
+      var x = 0;
+      while (x < pcols) {
+        var i = (r * pcols + Math.min(pcols - 1, x)) * 4;
         var a = data[i + 3] / 255;
-        if (a < 0.12) continue;
         var l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-        var v = Math.pow(l, 0.82) * a;
-        if (v < 0.06) continue;
-        var ch = LET[Math.min(LET.length - 1, Math.floor(v * LET.length))];
-        if (ch === ' ') continue;
-        var x = (c + 0.5) * pcell, y = (r + 0.5) * pcellh;
-        var warm = 0.55 + 0.45 * v;
-        pc.fillStyle = 'rgba(' + Math.round(238 * warm + 17 * v) + ',' + Math.round(150 * warm + 30 * v) + ',' + Math.round(225 * warm + 20 * v) + ',' + (0.40 + 0.60 * v).toFixed(3) + ')';
-        pc.fillText(ch, x, y);
-        if (v > 0.42 && meltPts.length < 1500 && (r + c) % 2 === 0) {
-          meltPts.push({ x: x, y: y, v: v, ox: 0, oy: 0 });
+        var v = Math.pow(l, 0.85) * a;
+        var word = LANGS[wi % LANGS.length]; wi++;
+        var wl = Math.max(2, word.length);
+        if (v > 0.13) {
+          var px = x * pcell, py = (r + 0.5) * pcellh;
+          var warm = 0.5 + 0.5 * v;
+          pc.fillStyle = 'rgba(' + Math.round(236 * warm + 18 * v) + ',' + Math.round(146 * warm + 26 * v) + ',' + Math.round(226 * warm + 18 * v) + ',' + (0.30 + 0.70 * v).toFixed(3) + ')';
+          pc.fillText(word, px, py);
+          if (v > 0.5 && meltPts.length < 1400 && (r + x) % 3 === 0) meltPts.push({ x: px, y: py, v: v });
         }
+        x += wl * 0.78 + 1.2;
       }
     }
   }
@@ -124,6 +126,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
   var scroll = 0, dragY = 0, dragging = false;
   var pointer = { x: -999, y: -999, on: false, down: false };
   var sparks = [];
+  var autoResolve = 0;
   var touched = false;
 
   function nowT() { return (performance.now() - start) / 1000; }
@@ -141,6 +144,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     if (!stage.capOff && t > 3.6) { cap.classList.remove('on'); stage.capOff = true; }
     if (!stage.hintOn && t > 11.4) { hint.classList.add('on'); stage.hintOn = true; }
     if (!stage.nameOn && t > 17.2) { nameEl.classList.add('on'); stage.nameOn = true; }
+    if (t > 15.4) autoResolve = Math.min(1, autoResolve + 0.012);
     if (!stage.closeOn && t > 18.4) { var ce = document.getElementById('closing'); if (ce) ce.classList.add('on'); stage.closeOn = true; }
     if (touched && stage.hintOn && t > 13) { hint.classList.remove('on'); stage.hintOn = false; stage.hintOff = true; }
   }
@@ -246,29 +250,46 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function drawTorch(t) {
-    if (!pointer.on || !imgOk) return;
-    var rad = pointer.down ? 96 : 66;
-    var g = ctx.createRadialGradient(pointer.x, pointer.y, rad * 0.15, pointer.x, pointer.y, rad);
-    g.addColorStop(0, 'rgba(255,236,205,0.98)');
-    g.addColorStop(0.62, 'rgba(255,225,185,0.55)');
-    g.addColorStop(1, 'rgba(255,220,180,0)');
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, rad, 0, 6.2832); ctx.fill();
-    // the clear photo inside the light
-    var ph = rad * 2.0, pw = ph * (img.width / img.height);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, rad * 0.94, 0, 6.2832); ctx.clip();
-    ctx.globalAlpha = pointer.down ? 0.95 : 0.8;
-    try { ctx.filter = 'sepia(0.35) contrast(1.08) saturate(1.05)'; } catch (e) {}
-    ctx.drawImage(img, pointer.x - pw / 2, pointer.y - ph / 2, pw, ph);
-    try { ctx.filter = 'none'; } catch (e) {}
-    ctx.globalAlpha = 1;
-    ctx.restore();
+  var reveal = null, revealCtx = null, revealFade = 0, tmpCv = null, tmpCtx = null;
+  function initReveal() {
+    reveal = document.createElement('canvas');
+    reveal.width = Math.round(W); reveal.height = Math.round(H);
+    revealCtx = reveal.getContext('2d');
   }
-
+  function paintReveal() {
+    if (!revealCtx || !pointer.on) return;
+    var rad = pointer.down ? 74 : 52;
+    var g = revealCtx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, rad);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    revealCtx.fillStyle = g;
+    revealCtx.beginPath(); revealCtx.arc(pointer.x, pointer.y, rad, 0, 6.2832); revealCtx.fill();
+  }
+  function drawReveal(t, dt) {
+    if (!reveal || !imgOk) return;
+    // the reveal slowly heals so the words come back
+    revealCtx.globalCompositeOperation = 'destination-out';
+    revealCtx.fillStyle = 'rgba(0,0,0,' + Math.min(0.5, dt * 0.55).toFixed(3) + ')';
+    revealCtx.fillRect(0, 0, W, H);
+    revealCtx.globalCompositeOperation = 'source-over';
+    paintReveal();
+    if (autoResolve > 0) {
+      // the ending: she resolves on her own
+      revealCtx.fillStyle = 'rgba(255,255,255,' + (autoResolve * 0.06).toFixed(3) + ')';
+      revealCtx.fillRect(0, 0, W, H);
+    }
+    if (!tmpCv) { tmpCv = document.createElement('canvas'); tmpCv.width = Math.round(W); tmpCv.height = Math.round(H); tmpCtx = tmpCv.getContext('2d'); }
+    tmpCtx.setTransform(1, 0, 0, 1, 0, 0);
+    tmpCtx.globalCompositeOperation = 'source-over';
+    tmpCtx.clearRect(0, 0, tmpCv.width, tmpCv.height);
+    tmpCtx.drawImage(reveal, 0, 0, tmpCv.width, tmpCv.height);
+    tmpCtx.globalCompositeOperation = 'source-in';
+    try { tmpCtx.filter = 'sepia(0.15) saturate(1.1) contrast(1.05)'; } catch (e) {}
+    tmpCtx.drawImage(img, pRect.x, pRect.y, pRect.w, pRect.h);
+    try { tmpCtx.filter = 'none'; } catch (e) {}
+    ctx.drawImage(tmpCv, 0, 0, W, H);
+  }
   function drawSparks(dt) {
     for (var i = sparks.length - 1; i >= 0; i--) {
       var s = sparks[i];
@@ -302,7 +323,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     drawMelt(t);
     drawButterfly(t);
     drawSparks(dt);
-    drawTorch(t);
+    drawReveal(t, dt);
     requestAnimationFrame(frame);
   }
 
@@ -343,6 +364,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 
   // ---------- boot ----------
   resize();
+  initReveal();
   window.addEventListener('resize', function () { resize(); });
   img.onload = function () { imgOk = true; buildPortrait(); };
   img.onerror = function () { imgOk = false; };
