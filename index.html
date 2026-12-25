@@ -186,7 +186,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 
   function drawPortrait(t) {
     if (!imgOk || !portrait.width) return;
-    var t0 = 6.2;
+    var t0 = 4.6;
     if (t < t0) return;
     var fadeOut = t > 14.2 ? 1 - smooth((t - 14.2) / 1.9) : 1;
     if (fadeOut <= 0.001) return;
@@ -196,7 +196,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
       if (p <= 0) continue;
       var jx = (1 - p) * 26 * Math.sin(r * 3.1);
       var sy = r * rowH;
-      ctx.globalAlpha = fadeOut * p;
+      ctx.globalAlpha = fadeOut * p * 0.92;
       ctx.drawImage(portrait, 0, Math.round(sy * DPR), portrait.width, Math.ceil(rowH * DPR),
         pRect.x + jx, pRect.y + sy, pRect.w, rowH + 0.6);
     }
@@ -324,11 +324,11 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
 
     drawWall(t);
-    drawPortrait(t);
     drawMelt(t);
     drawButterfly(t);
     drawSparks(dt);
     drawReveal(t, dt);
+    drawPortrait(t);
     requestAnimationFrame(frame);
   }
 
