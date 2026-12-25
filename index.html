@@ -72,8 +72,8 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
   function buildPortrait() {
     var pw = W * 0.96;
     var ph = pw * (img.height / img.width);
-    if (ph > H * 0.70) { ph = H * 0.70; pw = ph * (img.width / img.height); }
-    pRect = { x: (W - pw) / 2, y: H * 0.115, w: pw, h: ph };
+    if (ph > H * 0.72) { ph = H * 0.72; pw = ph * (img.width / img.height); }
+    pRect = { x: (W - pw) / 2, y: H * 0.095, w: pw, h: ph };
     pcols = Math.max(8, Math.round(pw / pcell));
     prows = Math.max(8, Math.round(ph / pcellh));
     portrait.width = Math.round(pw * DPR); portrait.height = Math.round(ph * DPR);
@@ -211,12 +211,12 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     if (t < t0) return;
     var fadeOut = t > 14.2 ? 1 - smooth((t - 14.2) / 1.9) : 1;
     if (fadeOut <= 0.001) return;
-    var ghost = smooth((t - t0) / 1.15);
+    var ghost = smooth((t - t0) / 0.9);
     if (ghost > 0.001) {
       // she is there from the first seconds: the photograph sits under the words
-      ctx.globalAlpha = fadeOut * ghost * 0.44;
+      ctx.globalAlpha = fadeOut * ghost * 0.58;
       ctx.drawImage(photoM, pRect.x, pRect.y, pRect.w, pRect.h);
-      ctx.globalAlpha = fadeOut * ghost * 0.16;
+      ctx.globalAlpha = fadeOut * ghost * 0.18;
       ctx.globalCompositeOperation = 'lighter';
       ctx.drawImage(photoM, pRect.x, pRect.y, pRect.w, pRect.h);
       ctx.globalCompositeOperation = 'source-over';
