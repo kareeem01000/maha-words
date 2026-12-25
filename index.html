@@ -54,6 +54,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
   var LANGS = ['أحبك','te quiero','je t\u2019aime','ich liebe dich','ti amo','eu te amo','seni seviyorum','я тебя люблю','मैं तुमसे प्यार करता हूँ','میں تم سے پیار کرتا ہوں','আমি তোমাকে ভালোবাসি','我爱你','愛してる','사랑해','σ\u2019αγαπώ','אני אוהב אותך','دوستت دارم','nakupenda','ngiyakuthanda','mo ni ife re','ina son ka','እወድሻለሁ','waan ku jeclahay','ik hou van je','jag älskar dig','jeg elsker deg','jeg elsker dig','rakastan sinua','kocham cię','miluji tě','ľúbim ťa','szeretlek','te iubesc','обичам те','volim te','я тебе кохаю','aš tave myliu','es tevi mīlu','ma armastan sind','ég elska þig','is breá liom tú','rwy\u2019n dy garu di','t\u2019estimo','maite zaitut','quérote','të dua','те сакам','მიყვარხარ','սիրում եմ քեզ','səni sevirəm','мен сені жақсы көремін','men seni sevaman','ฉันรักเธอ','anh yêu em','aku cinta kamu','saya cintakan awak','mahal kita','நான் உன்னை காதலிக்கிறேன்','నేను నిన్ను ప్రేమిస్తున్నాను','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു','म तिमीलाई माया गर्छु','මම ඔයාට ආදරෙයි','ខ្ញុំស្រលាញ់អ្នក','မင်းကိုချစ်တယ်','би чамд хайртай','mwen renmen ou','mi amas vin','te amo','aloha wau iā \u2019oe','ka aroha ahau ki a koe','ou te alofa ia te oe','munakuyki','rohayhu','ndiyakuthanda','ek is lief vir jou','inħobbok','ech hunn dech gär','я цябе кахаю','ljubim te','ti tengu caru','t\u2019aimi','da garout a ran','tha gaol agam ort','au domoni iko','\u2019ofa atu','saranghae','wa\u2019d kanbghik','njy khk'];
   var LET = [' ','.','·','i','l','o','v','e','y','u','I','L','O','V','E','Y','U','W'];
 
+  var SRC_H = 0.90;
   var photoM = document.createElement('canvas');
   var portrait = document.createElement('canvas');
   var pcols = 0, prows = 0, pcell = 4.1, pcellh = 5.3;
@@ -71,8 +72,8 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 
   function buildPortrait() {
     var pw = W * 0.96;
-    var ph = pw * (img.height / img.width);
-    if (ph > H * 0.72) { ph = H * 0.72; pw = ph * (img.width / img.height); }
+    var ph = pw * (img.height * SRC_H / img.width);
+    if (ph > H * 0.72) { ph = H * 0.72; pw = ph * (img.width / (img.height * SRC_H)); }
     pRect = { x: (W - pw) / 2, y: H * 0.095, w: pw, h: ph };
     pcols = Math.max(8, Math.round(pw / pcell));
     prows = Math.max(8, Math.round(ph / pcellh));
@@ -84,7 +85,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     off.width = pcols; off.height = prows;
     var oc = off.getContext('2d');
     oc.clearRect(0, 0, pcols, prows);
-    oc.drawImage(img, 0, 0, pcols, prows);
+    oc.drawImage(img, 0, 0, img.width, Math.round(img.height * SRC_H), 0, 0, pcols, prows);
     var data = oc.getImageData(0, 0, pcols, prows).data;
     var fh = Math.max(3.6, pcellh * 0.94);
     pc.font = '500 ' + fh.toFixed(2) + 'px ui-monospace,Menlo,monospace';
@@ -124,7 +125,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     var mc = photoM.getContext('2d');
     mc.setTransform(DPR, 0, 0, DPR, 0, 0);
     mc.clearRect(0, 0, pw, ph);
-    mc.drawImage(img, 0, 0, pw, ph);
+    mc.drawImage(img, 0, 0, img.width, Math.round(img.height * SRC_H), 0, 0, pw, ph);
     mc.globalCompositeOperation = 'destination-in';
     var g = mc.createRadialGradient(pw * 0.5, ph * 0.44, Math.min(pw, ph) * 0.30,
                                     pw * 0.5, ph * 0.46, Math.max(pw, ph) * 0.62);
