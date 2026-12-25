@@ -186,17 +186,27 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
 
   function drawPortrait(t) {
     if (!imgOk || !portrait.width) return;
-    var t0 = 4.6;
+    var t0 = 2.2;
     if (t < t0) return;
     var fadeOut = t > 14.2 ? 1 - smooth((t - 14.2) / 1.9) : 1;
     if (fadeOut <= 0.001) return;
+    var ghost = smooth((t - t0) / 1.15);
+    if (ghost > 0.001) {
+      // she is there from the first seconds: the photograph sits under the words
+      ctx.globalAlpha = fadeOut * ghost * 0.46;
+      ctx.drawImage(img, pRect.x, pRect.y, pRect.w, pRect.h);
+      ctx.globalAlpha = fadeOut * ghost * 0.20;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(img, pRect.x, pRect.y, pRect.w, pRect.h);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     var rowH = pRect.h / prows;
     for (var r = 0; r < prows; r++) {
       var p = clamp((t - (t0 + r * 0.035)) / 0.7, 0, 1);
       if (p <= 0) continue;
       var jx = (1 - p) * 26 * Math.sin(r * 3.1);
       var sy = r * rowH;
-      ctx.globalAlpha = fadeOut * p * 0.92;
+      ctx.globalAlpha = fadeOut * p * 0.96;
       ctx.drawImage(portrait, 0, Math.round(sy * DPR), portrait.width, Math.ceil(rowH * DPR),
         pRect.x + jx, pRect.y + sy, pRect.w, rowH + 0.6);
     }
