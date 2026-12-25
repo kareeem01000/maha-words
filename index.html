@@ -104,9 +104,10 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
         var a = data[i + 3] / 255;
         var l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
         var v = Math.pow(l, 0.85) * a;
-        if (v > 0.10) {
-          var warm = 0.5 + 0.5 * v;
-          pc.fillStyle = 'rgba(' + Math.round(236 * warm + 18 * v) + ',' + Math.round(146 * warm + 26 * v) + ',' + Math.round(226 * warm + 18 * v) + ',' + (0.26 + 0.74 * v).toFixed(3) + ')';
+        if (v > 0.17) {
+          var vv = Math.pow(v, 1.35);
+          var warm = 0.35 + 0.65 * vv;
+          pc.fillStyle = 'rgba(' + Math.round(240 * warm + 15 * vv) + ',' + Math.round(150 * warm + 25 * vv) + ',' + Math.round(232 * warm + 15 * vv) + ',' + (0.16 + 0.84 * vv).toFixed(3) + ')';
           pc.fillText(word, px, (r + 0.5) * pcellh);
           if (v > 0.52 && meltPts.length < 1400 && ((r + wi) % 3 === 0)) meltPts.push({ x: px + wpx * 0.5, y: (r + 0.5) * pcellh, v: v });
         }
