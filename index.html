@@ -128,12 +128,11 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     mc.drawImage(img, 0, 0, img.width, Math.round(img.height * SRC_H), 0, 0, pw, ph);
     mc.globalCompositeOperation = 'destination-in';
     var g = mc.createRadialGradient(pw * 0.5, ph * 0.42, Math.min(pw, ph) * 0.26,
-                                    pw * 0.5, ph * 0.44, Math.max(pw, ph) * 0.58);
+                                    pw * 0.5, ph * 0.44, Math.max(pw, ph) * 0.66);
     g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(0.50, 'rgba(0,0,0,0.96)');
-    g.addColorStop(0.72, 'rgba(0,0,0,0.40)');
-    g.addColorStop(0.86, 'rgba(0,0,0,0.06)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0.62, 'rgba(0,0,0,0.97)');
+    g.addColorStop(0.84, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.97, 'rgba(0,0,0,0)');
     mc.fillStyle = g;
     mc.fillRect(0, 0, pw, ph);
     mc.globalCompositeOperation = 'source-over';
@@ -241,7 +240,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     if (t < t0) return;
     var grow = smooth((t - t0) / 2.6);
     if (grow <= 0) return;
-    var cx = W / 2, cy = pRect.y + pRect.h * 0.40;
+    var cx = W / 2, cy = pRect.y + pRect.h * 0.54;
     var s = W * 0.105 * (0.35 + 0.65 * grow);
     var flutter = 0.62 + 0.38 * Math.abs(Math.sin(t * 2.2));
     var gg = ctx.createRadialGradient(cx, cy, 4, cx, cy, s * 4.2);
@@ -266,7 +265,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     var t0 = 13.9;
     if (t < t0 || !meltPts.length) return;
     var g = smooth((t - t0) / 3.4);
-    var cx = W / 2, cy = pRect.y + pRect.h * 0.40;
+    var cx = W / 2, cy = pRect.y + pRect.h * 0.54;
     var s = W * 0.105;
     var flutter = 0.62 + 0.38 * Math.abs(Math.sin(t * 2.2));
     ctx.globalCompositeOperation = 'lighter';
