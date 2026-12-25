@@ -54,6 +54,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
   var LANGS = ['أحبك','te quiero','je t\u2019aime','ich liebe dich','ti amo','eu te amo','seni seviyorum','я тебя люблю','मैं तुमसे प्यार करता हूँ','میں تم سے پیار کرتا ہوں','আমি তোমাকে ভালোবাসি','我爱你','愛してる','사랑해','σ\u2019αγαπώ','אני אוהב אותך','دوستت دارم','nakupenda','ngiyakuthanda','mo ni ife re','ina son ka','እወድሻለሁ','waan ku jeclahay','ik hou van je','jag älskar dig','jeg elsker deg','jeg elsker dig','rakastan sinua','kocham cię','miluji tě','ľúbim ťa','szeretlek','te iubesc','обичам те','volim te','я тебе кохаю','aš tave myliu','es tevi mīlu','ma armastan sind','ég elska þig','is breá liom tú','rwy\u2019n dy garu di','t\u2019estimo','maite zaitut','quérote','të dua','те сакам','მიყვარხარ','սիրում եմ քեզ','səni sevirəm','мен сені жақсы көремін','men seni sevaman','ฉันรักเธอ','anh yêu em','aku cinta kamu','saya cintakan awak','mahal kita','நான் உன்னை காதலிக்கிறேன்','నేను నిన్ను ప్రేమిస్తున్నాను','ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു','म तिमीलाई माया गर्छु','මම ඔයාට ආදරෙයි','ខ្ញុំស្រលាញ់អ្នក','မင်းကိုချစ်တယ်','би чамд хайртай','mwen renmen ou','mi amas vin','te amo','aloha wau iā \u2019oe','ka aroha ahau ki a koe','ou te alofa ia te oe','munakuyki','rohayhu','ndiyakuthanda','ek is lief vir jou','inħobbok','ech hunn dech gär','я цябе кахаю','ljubim te','ti tengu caru','t\u2019aimi','da garout a ran','tha gaol agam ort','au domoni iko','\u2019ofa atu','saranghae','wa\u2019d kanbghik','njy khk'];
   var LET = [' ','.','·','i','l','o','v','e','y','u','I','L','O','V','E','Y','U','W'];
 
+  var photoM = document.createElement('canvas');
   var portrait = document.createElement('canvas');
   var pcols = 0, prows = 0, pcell = 4.1, pcellh = 5.3;
   var pRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -114,6 +115,26 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
         px += wpx + 1.6;
       }
     }
+    buildPhotoMask(pw, ph);
+  }
+
+  function buildPhotoMask(pw, ph) {
+    photoM.width = Math.max(2, Math.round(pw * DPR));
+    photoM.height = Math.max(2, Math.round(ph * DPR));
+    var mc = photoM.getContext('2d');
+    mc.setTransform(DPR, 0, 0, DPR, 0, 0);
+    mc.clearRect(0, 0, pw, ph);
+    mc.drawImage(img, 0, 0, pw, ph);
+    mc.globalCompositeOperation = 'destination-in';
+    var g = mc.createRadialGradient(pw * 0.5, ph * 0.44, Math.min(pw, ph) * 0.30,
+                                    pw * 0.5, ph * 0.46, Math.max(pw, ph) * 0.62);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.62, 'rgba(0,0,0,0.97)');
+    g.addColorStop(0.86, 'rgba(0,0,0,0.42)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    mc.fillStyle = g;
+    mc.fillRect(0, 0, pw, ph);
+    mc.globalCompositeOperation = 'source-over';
   }
 
   // ---------- particles for the butterfly ----------
@@ -193,11 +214,11 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     var ghost = smooth((t - t0) / 1.15);
     if (ghost > 0.001) {
       // she is there from the first seconds: the photograph sits under the words
-      ctx.globalAlpha = fadeOut * ghost * 0.46;
-      ctx.drawImage(img, pRect.x, pRect.y, pRect.w, pRect.h);
-      ctx.globalAlpha = fadeOut * ghost * 0.20;
+      ctx.globalAlpha = fadeOut * ghost * 0.44;
+      ctx.drawImage(photoM, pRect.x, pRect.y, pRect.w, pRect.h);
+      ctx.globalAlpha = fadeOut * ghost * 0.16;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(img, pRect.x, pRect.y, pRect.w, pRect.h);
+      ctx.drawImage(photoM, pRect.x, pRect.y, pRect.w, pRect.h);
       ctx.globalCompositeOperation = 'source-over';
     }
     var rowH = pRect.h / prows;
@@ -301,7 +322,7 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
     tmpCtx.drawImage(reveal, 0, 0, tmpCv.width, tmpCv.height);
     tmpCtx.globalCompositeOperation = 'source-in';
     try { tmpCtx.filter = 'sepia(0.15) saturate(1.1) contrast(1.05)'; } catch (e) {}
-    tmpCtx.drawImage(img, pRect.x, pRect.y, pRect.w, pRect.h);
+    tmpCtx.drawImage(photoM, pRect.x, pRect.y, pRect.w, pRect.h);
     try { tmpCtx.filter = 'none'; } catch (e) {}
     ctx.drawImage(tmpCv, 0, 0, W, H);
   }
