@@ -104,8 +104,8 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
         var a = data[i + 3] / 255;
         var l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
         var v = Math.pow(l, 0.85) * a;
-        if (v > 0.17) {
-          var vv = Math.pow(v, 1.35);
+        if (v > 0.20) {
+          var vv = Math.pow(v, 1.6);
           var warm = 0.35 + 0.65 * vv;
           pc.fillStyle = 'rgba(' + Math.round(240 * warm + 15 * vv) + ',' + Math.round(150 * warm + 25 * vv) + ',' + Math.round(232 * warm + 15 * vv) + ',' + (0.16 + 0.84 * vv).toFixed(3) + ')';
           pc.fillText(word, px, (r + 0.5) * pcellh);
@@ -262,10 +262,11 @@ body{display:flex;justify-content:center;font-family:system-ui,-apple-system,'Se
   }
   function paintReveal() {
     if (!revealCtx || !pointer.on) return;
-    var rad = pointer.down ? 74 : 52;
+    var rad = pointer.down ? 62 : 46;
     var g = revealCtx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, rad);
     g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.72)');
+    g.addColorStop(0.72, 'rgba(255,255,255,0.28)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     revealCtx.fillStyle = g;
     revealCtx.beginPath(); revealCtx.arc(pointer.x, pointer.y, rad, 0, 6.2832); revealCtx.fill();
